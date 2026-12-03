@@ -3,11 +3,13 @@
   "description": [
     "The portfolio's configuration is extended by name rather than copied: what belongs to ten repositories lives in `youndie/sborka`, and what is here is what only this repository can decide.",
     "`automerge-harness` is extended second, and its precondition was checked rather than assumed. It is only safe where a pull request actually runs the build — and both workflows here do, on `pull_request`, verified by watching them run rather than by reading their triggers. Neither had ever executed before 2026-09-16: `build.yaml` did not parse, and `check.yaml` had no JDK. A green-looking pull request in that state means nobody ran anything, which is exactly the counter-example the harness preset names.",
-    "The order matters: package rules are concatenated preset-first and the last match wins, so the harness rule has to come after the base preset's 'a major gets a human'."
+    "The order matters: package rules are concatenated preset-first and the last match wins, so the harness rule has to come after the base preset's 'a major gets a human'.",
+    "sborka's `automerge-own` is extended third (2026-12-03), so non-major bumps of the portfolio's own artefacts (`io.github.youndie.*`) merge themselves on green, the way the harness does. A pull request runs the build, which is the preset's first precondition. Its second does not hold as written, and the owner extended it anyway on 2026-12-03: `publish.yaml` pushes `ghcr.io/youndie/xyk:main` on every merge, so whatever runs that moving tag picks up a merged bump at its next pull. A rule below the extends that names one of these artefacts still wins."
   ],
   "extends": [
     "github>youndie/sborka",
-    "github>youndie/sborka:automerge-harness"
+    "github>youndie/sborka:automerge-harness",
+    "github>youndie/sborka:automerge-own"
   ],
   "packageRules": [
     {
