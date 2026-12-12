@@ -28,17 +28,19 @@ class TimerPairingTest {
         openDatabase("/tmp/xyk-pairing-${Random.nextULong()}/xyk.db").also { it.migrateSchema() }
 
     private suspend fun seed(db: io.github.smyrgeorge.sqlx4k.sqlite.ISQLite) {
-        db
-            .execute(
-                "INSERT INTO endpoints (id, scheme, enabled, description, created_at) " +
-                    "VALUES ('hook-1', 'none', 1, '', 1700000000);",
-            ).getOrThrow()
-        db
-            .execute(
-                "INSERT INTO subscribers (id, endpoint_id, url, enabled, created_at) " +
-                    "VALUES ('sub-1', 'hook-1', 'https://a.invalid/h', 1, 1700000000), " +
-                    "('sub-2', 'hook-1', 'https://b.invalid/h', 1, 1700000000);",
-            ).getOrThrow()
+        val _ =
+            db
+                .execute(
+                    "INSERT INTO endpoints (id, scheme, enabled, description, created_at) " +
+                        "VALUES ('hook-1', 'none', 1, '', 1700000000);",
+                ).getOrThrow()
+        val _ =
+            db
+                .execute(
+                    "INSERT INTO subscribers (id, endpoint_id, url, enabled, created_at) " +
+                        "VALUES ('sub-1', 'hook-1', 'https://a.invalid/h', 1, 1700000000), " +
+                        "('sub-2', 'hook-1', 'https://b.invalid/h', 1, 1700000000);",
+                ).getOrThrow()
     }
 
     private fun endpoint() =

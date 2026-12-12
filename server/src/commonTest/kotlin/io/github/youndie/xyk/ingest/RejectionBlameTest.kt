@@ -47,7 +47,7 @@ class RejectionBlameTest {
         for (id in listOf(known, disabled)) {
             db.applyBootstrap(BootstrapEndpoint(id, GithubVerifier.SCHEME, "s", emptyList()), nowEpochSeconds = 1_000)
         }
-        db.execute(sql("UPDATE endpoints SET enabled = 0 WHERE id = ?;", disabled)).getOrThrow()
+        val _ = db.execute(sql("UPDATE endpoints SET enabled = 0 WHERE id = ?;", disabled)).getOrThrow()
         return db
     }
 

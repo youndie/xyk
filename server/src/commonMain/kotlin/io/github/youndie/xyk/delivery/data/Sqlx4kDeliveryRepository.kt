@@ -61,22 +61,23 @@ class Sqlx4kDeliveryRepository(
         // both unexplainable from the journal: an attempt nobody counted, or a count with nothing
         // behind it.
         db.transaction {
-            execute(
-                sql(
-                    "INSERT INTO delivery_attempts (id, delivery_id, attempt, status, duration_ms, detail, at) " +
-                        "VALUES (?, ?, ?, ?, ?, ?, ?);",
-                    newId(),
-                    record.deliveryId,
-                    record.attempt,
-                    record.status,
-                    record.durationMs,
-                    // The first bytes of whatever the subscriber answered, which may be binary. A NUL
-                    // in it would refuse the whole record — the attempt an operator most needs to
-                    // see — so it is shown as the replacement character instead.
-                    record.detail.replace('\u0000', '\uFFFD'),
-                    record.atEpochSeconds,
-                ),
-            ).getOrThrow()
+            val _ =
+                execute(
+                    sql(
+                        "INSERT INTO delivery_attempts (id, delivery_id, attempt, status, duration_ms, detail, at) " +
+                            "VALUES (?, ?, ?, ?, ?, ?, ?);",
+                        newId(),
+                        record.deliveryId,
+                        record.attempt,
+                        record.status,
+                        record.durationMs,
+                        // The first bytes of whatever the subscriber answered, which may be binary. A NUL
+                        // in it would refuse the whole record — the attempt an operator most needs to
+                        // see — so it is shown as the replacement character instead.
+                        record.detail.replace('\u0000', '\uFFFD'),
+                        record.atEpochSeconds,
+                    ),
+                ).getOrThrow()
             execute(
                 sql(
                     "UPDATE deliveries SET attempts = ?, state = ? WHERE id = ?;",

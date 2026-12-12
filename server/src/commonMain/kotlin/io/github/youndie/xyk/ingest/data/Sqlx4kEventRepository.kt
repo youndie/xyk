@@ -88,21 +88,23 @@ class Sqlx4kEventRepository(
             // The body is bound as a BLOB, byte for byte: it is the one value an attacker writes in full,
             // and the signature was computed over exactly these bytes. It is read back through `hex()`
             // all the same — see `fromSqliteHex` for why the read does not trust the driver.
-            execute(
-                sql(
-                    "INSERT INTO events " +
-                        "(id, endpoint_id, received_at, scheme, secret_fingerprint, content_type, body, body_bytes) " +
-                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?);",
-                    eventId,
-                    endpoint.id,
-                    receivedAt,
-                    scheme,
-                    secretFingerprint,
-                    contentType,
-                    body,
-                    body.size,
-                ),
-            ).getOrThrow()
+            val _ =
+                execute(
+                    sql(
+                        "INSERT INTO events " +
+                            "(id, endpoint_id, received_at, scheme, secret_fingerprint, " +
+                            "content_type, body, body_bytes) " +
+                            "VALUES (?, ?, ?, ?, ?, ?, ?, ?);",
+                        eventId,
+                        endpoint.id,
+                        receivedAt,
+                        scheme,
+                        secretFingerprint,
+                        contentType,
+                        body,
+                        body.size,
+                    ),
+                ).getOrThrow()
 
             // ONE TIMER PER DELIVERY ROW, IN THIS TRANSACTION. The pair must commit together or
             // not at all: a delivery row without its timer is a webhook answered `200` that will
@@ -112,16 +114,17 @@ class Sqlx4kEventRepository(
             if (scheduler != null) {
                 for (subscriberId in endpoint.subscriberIds) {
                     val deliveryId = newId()
-                    execute(
-                        sql(
-                            "INSERT INTO deliveries (id, event_id, subscriber_id, state, attempts, created_at) " +
-                                "VALUES (?, ?, ?, 'pending', 0, ?);",
-                            deliveryId,
-                            eventId,
-                            subscriberId,
-                            receivedAt,
-                        ),
-                    ).getOrThrow()
+                    val _ =
+                        execute(
+                            sql(
+                                "INSERT INTO deliveries (id, event_id, subscriber_id, state, attempts, created_at) " +
+                                    "VALUES (?, ?, ?, 'pending', 0, ?);",
+                                deliveryId,
+                                eventId,
+                                subscriberId,
+                                receivedAt,
+                            ),
+                        ).getOrThrow()
                     // Due now. The first attempt should happen as soon as a worker looks, and the
                     // backoff for everything after it is chronik's — starting a fresh delivery in
                     // the future would be a second retry policy next to the real one.

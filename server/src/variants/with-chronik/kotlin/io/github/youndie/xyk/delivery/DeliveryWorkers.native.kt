@@ -96,7 +96,7 @@ private class ChronikDeliveryWorkers(
                         try {
                             worker.tick()
                             // Counted after the pass returns, so a tick that threw is not one.
-                            ticks.incrementAndGet()
+                            val _ = ticks.incrementAndGet()
                         } catch (cancellation: CancellationException) {
                             // The shutdown, arriving. Rethrown so the job actually ends rather than
                             // spinning through a cancelled scope reporting failures.

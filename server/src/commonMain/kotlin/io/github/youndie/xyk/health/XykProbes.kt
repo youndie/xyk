@@ -50,7 +50,7 @@ class XykProbes(
     private val checks =
         HealthRegistry(
             listOfNotNull(
-                storeCheck("sqlite") { db.fetchAll("SELECT 1;").getOrThrow() },
+                storeCheck("sqlite") { val _ = db.fetchAll("SELECT 1;").getOrThrow() },
                 wal?.let { journalCheck(it, ceilingBytes) },
                 // Only when this build has workers. A build that does not deliver must not report
                 // itself unready for not delivering.
