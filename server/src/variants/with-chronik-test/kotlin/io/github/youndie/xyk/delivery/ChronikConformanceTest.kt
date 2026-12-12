@@ -53,7 +53,7 @@ class ChronikConformanceTest {
         }
 
         override suspend fun reset() {
-            db.execute("DELETE FROM chronik_timers;").getOrThrow()
+            val _ = db.execute("DELETE FROM chronik_timers;").getOrThrow()
         }
     }
 

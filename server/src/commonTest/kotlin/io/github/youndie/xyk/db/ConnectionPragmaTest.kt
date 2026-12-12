@@ -48,7 +48,7 @@ class ConnectionPragmaTest {
             // sent the naive way, to a fresh pool, and at least one connection must disagree.
             val pool = 3
             val db = openDatabase(freshPath(), maxConnections = pool)
-            db.execute("PRAGMA synchronous = FULL;").getOrThrow()
+            val _ = db.execute("PRAGMA synchronous = FULL;").getOrThrow()
 
             val levels =
                 db.onEveryConnection(pool) { connection ->

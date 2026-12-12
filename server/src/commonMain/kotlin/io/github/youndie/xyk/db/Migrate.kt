@@ -270,7 +270,7 @@ suspend fun ISQLite.migrateSchema() {
 internal suspend fun ISQLite.migrateSchemaTo(targetVersion: Int) {
     // WAL first, and outside the transaction. It is the one pragma a single call settles: SQLite
     // writes it into the database header, so every connection that opens the file inherits it.
-    execute("PRAGMA journal_mode = WAL;").getOrThrow()
+    val _ = execute("PRAGMA journal_mode = WAL;").getOrThrow()
 
     transaction {
         val currentVersion =
@@ -285,9 +285,9 @@ internal suspend fun ISQLite.migrateSchemaTo(targetVersion: Int) {
         if (currentVersion >= targetVersion) return@transaction
 
         for (version in (currentVersion + 1)..targetVersion) {
-            allMigrations[version - 1].forEach { sql -> execute(sql).getOrThrow() }
+            allMigrations[version - 1].forEach { sql -> val _ = execute(sql).getOrThrow() }
             migrationSteps[version]?.invoke(this)
-            execute("PRAGMA user_version = $version;").getOrThrow()
+            val _ = execute("PRAGMA user_version = $version;").getOrThrow()
             println("xyk: migrated to schema version $version")
         }
     }

@@ -148,23 +148,25 @@ class SecretFingerprintTest {
         endpointId: String,
         secret: String,
     ) {
-        execute(
-            sql(
-                "INSERT INTO endpoints (id, scheme, enabled, description, created_at) VALUES (?, ?, 1, '', 1) " +
-                    "ON CONFLICT(id) DO NOTHING;",
-                endpointId,
-                GithubVerifier.SCHEME,
-            ),
-        ).getOrThrow()
-        execute(
-            sql(
-                "INSERT INTO endpoint_secrets (id, endpoint_id, secret, fingerprint, created_at) VALUES (?, ?, ?, ?, 1);",
-                id,
-                endpointId,
-                secret,
-                plainHash(secret),
-            ),
-        ).getOrThrow()
+        val _ =
+            execute(
+                sql(
+                    "INSERT INTO endpoints (id, scheme, enabled, description, created_at) VALUES (?, ?, 1, '', 1) " +
+                        "ON CONFLICT(id) DO NOTHING;",
+                    endpointId,
+                    GithubVerifier.SCHEME,
+                ),
+            ).getOrThrow()
+        val _ =
+            execute(
+                sql(
+                    "INSERT INTO endpoint_secrets (id, endpoint_id, secret, fingerprint, created_at) VALUES (?, ?, ?, ?, 1);",
+                    id,
+                    endpointId,
+                    secret,
+                    plainHash(secret),
+                ),
+            ).getOrThrow()
     }
 
     private suspend fun ISQLite.insertEvent(
@@ -172,17 +174,18 @@ class SecretFingerprintTest {
         endpointId: String,
         fingerprint: String?,
     ) {
-        execute(
-            sql(
-                "INSERT INTO events (id, endpoint_id, received_at, scheme, secret_fingerprint, body, body_bytes) " +
-                    "VALUES (?, ?, 1, ?, ?, ?, 1);",
-                id,
-                endpointId,
-                GithubVerifier.SCHEME,
-                fingerprint,
-                byteArrayOf(1),
-            ),
-        ).getOrThrow()
+        val _ =
+            execute(
+                sql(
+                    "INSERT INTO events (id, endpoint_id, received_at, scheme, secret_fingerprint, body, body_bytes) " +
+                        "VALUES (?, ?, 1, ?, ?, ?, 1);",
+                    id,
+                    endpointId,
+                    GithubVerifier.SCHEME,
+                    fingerprint,
+                    byteArrayOf(1),
+                ),
+            ).getOrThrow()
     }
 
     private suspend fun ISQLite.storedFingerprint(secretId: String): String =

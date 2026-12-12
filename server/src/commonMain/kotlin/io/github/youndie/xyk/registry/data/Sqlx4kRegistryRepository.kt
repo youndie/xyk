@@ -38,19 +38,20 @@ class Sqlx4kRegistryRepository(
         schemeConfig: String?,
     ) {
         db.transaction {
-            execute(
-                sql(
-                    "INSERT INTO endpoints (id, scheme, enabled, description, created_at, scheme_config) " +
-                        "VALUES (?, ?, 1, ?, ?, ?);",
-                    id,
-                    scheme,
-                    description,
-                    createdAt,
-                    schemeConfig,
-                ),
-            ).getOrThrow()
+            val _ =
+                execute(
+                    sql(
+                        "INSERT INTO endpoints (id, scheme, enabled, description, created_at, scheme_config) " +
+                            "VALUES (?, ?, 1, ?, ?, ?);",
+                        id,
+                        scheme,
+                        description,
+                        createdAt,
+                        schemeConfig,
+                    ),
+                ).getOrThrow()
             if (secret.isNotBlank()) {
-                execute(insertSecret(id, secret, fingerprint, createdAt)).getOrThrow()
+                val _ = execute(insertSecret(id, secret, fingerprint, createdAt)).getOrThrow()
             }
         }
     }
@@ -61,25 +62,27 @@ class Sqlx4kRegistryRepository(
         fingerprint: String,
         createdAt: Long,
     ) {
-        db.execute(insertSecret(endpointId, secret, fingerprint, createdAt)).getOrThrow()
+        val _ = db.execute(insertSecret(endpointId, secret, fingerprint, createdAt)).getOrThrow()
     }
 
     override suspend fun setEnabled(
         endpointId: String,
         enabled: Boolean,
     ) {
-        db
-            .execute(sql("UPDATE endpoints SET enabled = ? WHERE id = ?;", if (enabled) 1 else 0, endpointId))
-            .getOrThrow()
+        val _ =
+            db
+                .execute(sql("UPDATE endpoints SET enabled = ? WHERE id = ?;", if (enabled) 1 else 0, endpointId))
+                .getOrThrow()
     }
 
     override suspend fun setDescription(
         endpointId: String,
         description: String,
     ) {
-        db
-            .execute(sql("UPDATE endpoints SET description = ? WHERE id = ?;", description, endpointId))
-            .getOrThrow()
+        val _ =
+            db
+                .execute(sql("UPDATE endpoints SET description = ? WHERE id = ?;", description, endpointId))
+                .getOrThrow()
     }
 
     override suspend fun listSubscribers(endpointId: String): List<SubscriberRecord> =
@@ -102,16 +105,17 @@ class Sqlx4kRegistryRepository(
         url: String,
         createdAt: Long,
     ) {
-        db
-            .execute(
-                sql(
-                    "INSERT INTO subscribers (id, endpoint_id, url, enabled, created_at) VALUES (?, ?, ?, 1, ?);",
-                    id,
-                    endpointId,
-                    url,
-                    createdAt,
-                ),
-            ).getOrThrow()
+        val _ =
+            db
+                .execute(
+                    sql(
+                        "INSERT INTO subscribers (id, endpoint_id, url, enabled, created_at) VALUES (?, ?, ?, 1, ?);",
+                        id,
+                        endpointId,
+                        url,
+                        createdAt,
+                    ),
+                ).getOrThrow()
     }
 
     override suspend fun removeSubscriber(id: String): Boolean {
@@ -123,7 +127,9 @@ class Sqlx4kRegistryRepository(
                 .first()
                 .get(0)
                 .asLong() > 0
-        if (existed) db.execute(sql("DELETE FROM subscribers WHERE id = ?;", id)).getOrThrow()
+        if (existed) {
+            val _ = db.execute(sql("DELETE FROM subscribers WHERE id = ?;", id)).getOrThrow()
+        }
         return existed
     }
 

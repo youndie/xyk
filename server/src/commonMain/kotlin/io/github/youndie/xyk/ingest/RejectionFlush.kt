@@ -61,15 +61,16 @@ class RejectionFlush(
             db.transaction {
                 for ((key, count) in pending) {
                     val (endpointId, reason) = key
-                    execute(
-                        sql(
-                            "INSERT INTO rejections (endpoint_id, reason, count, last_at) VALUES (?, ?, ?, 0) " +
-                                "ON CONFLICT(endpoint_id, reason) DO UPDATE SET count = count + excluded.count;",
-                            endpointId,
-                            reason.name,
-                            count,
-                        ),
-                    ).getOrThrow()
+                    val _ =
+                        execute(
+                            sql(
+                                "INSERT INTO rejections (endpoint_id, reason, count, last_at) VALUES (?, ?, ?, 0) " +
+                                    "ON CONFLICT(endpoint_id, reason) DO UPDATE SET count = count + excluded.count;",
+                                endpointId,
+                                reason.name,
+                                count,
+                            ),
+                        ).getOrThrow()
                 }
             }
         } catch (cancelled: CancellationException) {

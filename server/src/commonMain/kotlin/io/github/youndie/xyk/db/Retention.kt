@@ -42,14 +42,15 @@ class Retention(
                 .toInt()
         if (affected == 0) return 0
 
-        db
-            .execute(
-                sql(
-                    "UPDATE events SET body = X'', purged_at = ? WHERE received_at < ? AND purged_at IS NULL;",
-                    cutoffEpochSeconds,
-                    cutoffEpochSeconds,
-                ),
-            ).getOrThrow()
+        val _ =
+            db
+                .execute(
+                    sql(
+                        "UPDATE events SET body = X'', purged_at = ? WHERE received_at < ? AND purged_at IS NULL;",
+                        cutoffEpochSeconds,
+                        cutoffEpochSeconds,
+                    ),
+                ).getOrThrow()
         return affected
     }
 }

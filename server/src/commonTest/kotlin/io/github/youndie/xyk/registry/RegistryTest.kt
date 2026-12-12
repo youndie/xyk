@@ -79,7 +79,7 @@ class RegistryTest {
             val rotate = RotateSecretUseCase(repository, fingerprints)
             val id = create(CreateEndpointUseCase.Params("github", "old", "", 10)).getOrThrow()
 
-            rotate(id, "new", 20).getOrThrow()
+            val _ = rotate(id, "new", 20).getOrThrow()
 
             val stored = assertNotNull(repository.find(id)).secretFingerprints
             assertEquals(2, stored.size, "rotation replaced the secret instead of adding one")

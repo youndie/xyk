@@ -74,7 +74,7 @@ suspend fun QueryExecutor.secretFingerprints(): SecretFingerprints {
  */
 internal suspend fun Transaction.keyTheInstallation() {
     val key = ByteArray(INSTALL_KEY_BYTES).also { CryptoRand.Default.nextBytes(it) }
-    execute(sql("INSERT INTO install_key (id, key) VALUES (?, ?);", INSTALL_KEY_ROW, key.toHex())).getOrThrow()
+    val _ = execute(sql("INSERT INTO install_key (id, key) VALUES (?, ?);", INSTALL_KEY_ROW, key.toHex())).getOrThrow()
     val fingerprints = SecretFingerprints(key)
 
     val secrets =
@@ -91,20 +91,23 @@ internal suspend fun Transaction.keyTheInstallation() {
             }
 
     for (secret in secrets) {
-        execute(sql("UPDATE endpoint_secrets SET fingerprint = ? WHERE id = ?;", secret.new, secret.id)).getOrThrow()
+        val _ =
+            execute(sql("UPDATE endpoint_secrets SET fingerprint = ? WHERE id = ?;", secret.new, secret.id))
+                .getOrThrow()
     }
 
     for ((endpointId, ofEndpoint) in secrets.groupBy { it.endpointId }) {
         val mapping = ofEndpoint.distinctBy { it.old }
         val cases = mapping.joinToString(" ") { "WHEN ? THEN ?" }
         val values = mapping.flatMap { listOf(it.old, it.new) } + endpointId
-        execute(
-            sql(
-                "UPDATE events SET secret_fingerprint = CASE secret_fingerprint $cases " +
-                    "ELSE secret_fingerprint END WHERE endpoint_id = ? AND secret_fingerprint IS NOT NULL;",
-                *values.toTypedArray(),
-            ),
-        ).getOrThrow()
+        val _ =
+            execute(
+                sql(
+                    "UPDATE events SET secret_fingerprint = CASE secret_fingerprint $cases " +
+                        "ELSE secret_fingerprint END WHERE endpoint_id = ? AND secret_fingerprint IS NOT NULL;",
+                    *values.toTypedArray(),
+                ),
+            ).getOrThrow()
     }
 }
 

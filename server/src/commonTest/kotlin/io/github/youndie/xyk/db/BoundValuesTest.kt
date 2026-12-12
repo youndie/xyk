@@ -103,7 +103,8 @@ class BoundValuesTest {
                     CreateEndpointUseCase.Params(GithubVerifier.SCHEME, "s", "plain", 10),
                 ).getOrThrow()
 
-            db.execute("UPDATE endpoints SET description = '$REWRITES_THE_SCHEME' WHERE id = '$id';").getOrThrow()
+            val _ =
+                db.execute("UPDATE endpoints SET description = '$REWRITES_THE_SCHEME' WHERE id = '$id';").getOrThrow()
 
             assertEquals("none", assertNotNull(registry.find(id)).scheme)
             db.close().getOrThrow()

@@ -211,16 +211,17 @@ class Sqlx4kJournalRepository(
         db.transaction {
             for (subscriberId in subscribers) {
                 val deliveryId = newId()
-                execute(
-                    sql(
-                        "INSERT INTO deliveries (id, event_id, subscriber_id, state, attempts, created_at) " +
-                            "VALUES (?, ?, ?, 'pending', 0, ?);",
-                        deliveryId,
-                        eventId,
-                        subscriberId,
-                        nowEpochSeconds,
-                    ),
-                ).getOrThrow()
+                val _ =
+                    execute(
+                        sql(
+                            "INSERT INTO deliveries (id, event_id, subscriber_id, state, attempts, created_at) " +
+                                "VALUES (?, ?, ?, 'pending', 0, ?);",
+                            deliveryId,
+                            eventId,
+                            subscriberId,
+                            nowEpochSeconds,
+                        ),
+                    ).getOrThrow()
                 // In the same transaction, for the same reason as the ingest path: the row and its
                 // timer commit together or neither does.
                 scheduler.schedule(this, deliveryId, nowEpochSeconds)

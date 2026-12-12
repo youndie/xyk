@@ -23,18 +23,19 @@ suspend fun ISQLite.applyBootstrap(
 ) {
     val id = endpoint.id
     transaction {
-        execute(
-            sql(
-                "INSERT INTO endpoints (id, scheme, enabled, description, created_at, scheme_config) " +
-                    "VALUES (?, ?, 1, 'bootstrap endpoint (B-06)', ?, ?) " +
-                    "ON CONFLICT(id) DO UPDATE SET scheme = excluded.scheme, enabled = 1, " +
-                    "scheme_config = excluded.scheme_config;",
-                id,
-                endpoint.scheme,
-                nowEpochSeconds,
-                endpoint.schemeConfig,
-            ),
-        ).getOrThrow()
+        val _ =
+            execute(
+                sql(
+                    "INSERT INTO endpoints (id, scheme, enabled, description, created_at, scheme_config) " +
+                        "VALUES (?, ?, 1, 'bootstrap endpoint (B-06)', ?, ?) " +
+                        "ON CONFLICT(id) DO UPDATE SET scheme = excluded.scheme, enabled = 1, " +
+                        "scheme_config = excluded.scheme_config;",
+                    id,
+                    endpoint.scheme,
+                    nowEpochSeconds,
+                    endpoint.schemeConfig,
+                ),
+            ).getOrThrow()
 
         // Under the installation's key, read inside this transaction: the comparison below is what
         // keeps a restart from adding the same secret again, and it only holds if the fingerprint
@@ -53,17 +54,18 @@ suspend fun ISQLite.applyBootstrap(
                 .get(0)
                 .asLong()
         if (existing == 0L) {
-            execute(
-                sql(
-                    "INSERT INTO endpoint_secrets (id, endpoint_id, secret, fingerprint, created_at, retires_at) " +
-                        "VALUES (?, ?, ?, ?, ?, NULL);",
-                    newId(),
-                    id,
-                    endpoint.secret,
-                    fingerprint,
-                    nowEpochSeconds,
-                ),
-            ).getOrThrow()
+            val _ =
+                execute(
+                    sql(
+                        "INSERT INTO endpoint_secrets (id, endpoint_id, secret, fingerprint, created_at, retires_at) " +
+                            "VALUES (?, ?, ?, ?, ?, NULL);",
+                        newId(),
+                        id,
+                        endpoint.secret,
+                        fingerprint,
+                        nowEpochSeconds,
+                    ),
+                ).getOrThrow()
         }
 
         for (url in endpoint.subscriberUrls) {
@@ -75,15 +77,16 @@ suspend fun ISQLite.applyBootstrap(
                     .get(0)
                     .asLong()
             if (known == 0L) {
-                execute(
-                    sql(
-                        "INSERT INTO subscribers (id, endpoint_id, url, enabled, created_at) VALUES (?, ?, ?, 1, ?);",
-                        newId(),
-                        id,
-                        url,
-                        nowEpochSeconds,
-                    ),
-                ).getOrThrow()
+                val _ =
+                    execute(
+                        sql(
+                            "INSERT INTO subscribers (id, endpoint_id, url, enabled, created_at) VALUES (?, ?, ?, 1, ?);",
+                            newId(),
+                            id,
+                            url,
+                            nowEpochSeconds,
+                        ),
+                    ).getOrThrow()
             }
         }
     }
