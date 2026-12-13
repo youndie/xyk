@@ -4,8 +4,9 @@ rootProject.name = "xyk"
 
 pluginManagement {
     repositories {
-        mavenCentral()
-        gradlePluginPortal()
+        // First, and filtered: an error from any repository in front of it (Central answers GitHub
+        // runners 429) fails the plugin lookup as "was not found", with no status code, though the
+        // plugin is right here. See sborka's docs/migration.md.
         // Written out by hand, and it has to be: `pluginManagement` is evaluated before any settings
         // plugin is applied — including the sborka one, which is fetched through it. kore lives here
         // too and is not on Central.
@@ -15,6 +16,8 @@ pluginManagement {
                 includeGroupByRegex("io\\.github\\.youndie.*")
             }
         }
+        mavenCentral()
+        gradlePluginPortal()
     }
 }
 
