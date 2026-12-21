@@ -70,6 +70,16 @@ checks are [docs-bootstrap](https://github.com/youndie/docs-bootstrap)'s, at the
 `.github/workflows/check.yaml` pins, fetched into `.docs-bootstrap/` by the first run of one of
 those targets (or `make docs`); the build targets never fetch them.
 
+## Mutation testing
+
+The server applies sborka's `io.github.youndie.sborka.mutation` convention. It brings in [kaputt](https://github.com/youndie/kaputt) and pins its version. Nothing is instrumented until `mutationTest` is named. When it is, only lines changed since `origin/main` get mutants, and each mutant runs only the tests that reach it:
+
+```bash
+./gradlew :server:mutationTest -Pmutation.targets=jvm
+```
+
+The first run, a replay of three fixes, is [B-33](backlog/B-33-mutation-survivors.md).
+
 ## Coverage map
 
 The list below is **checked** against the files on disk: a document missing here, or an entry with
