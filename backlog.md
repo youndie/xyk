@@ -61,9 +61,11 @@ re-prioritising one must never move its file.
 
 <!-- BEGIN INDEX -->
 
-## Open (0)
+## Open (1)
 
-No open tasks.
+| Task | | Priority | Size | Blocked by |
+|---|---|---|---|---|
+| [B-33](docs/backlog/B-33-mutation-survivors.md) `[ ]` | What the replay of three server fixes under kaputt left alive | P3 | S | - |
 
 ## Closed (32)
 
