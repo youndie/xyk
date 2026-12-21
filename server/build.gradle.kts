@@ -2,6 +2,9 @@ plugins {
     alias(wip.plugins.kotlinMultiplatform)
     alias(libs.plugins.sborkaKmp)
     alias(libs.plugins.sborkaLint)
+    // Mutation testing (kaputt, through sborka): nothing is instrumented until `mutationTest` is
+    // named; then the lines changed since origin/main are. docs/README.md, «Mutation testing».
+    alias(libs.plugins.sborkaMutation)
     alias(wip.plugins.kotlinSerialization)
     // Generates `KoreBuildIdentity` — the version, the commit and the build time, as compiled-in
     // source. Kotlin/Native has neither resources nor a manifest, so `/version` has no other way to
